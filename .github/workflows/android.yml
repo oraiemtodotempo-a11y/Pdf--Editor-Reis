@@ -44,13 +44,7 @@ jobs:
                   name = "GoogleMavenCentralMirror"
                   url = uri("https://maven-central-eu.storage-download.googleapis.com/maven2/")
               }
-          }
-          gradle.beforeProject { project ->
-              project.buildscript.repositories.maven {
-                  name = "GoogleMavenCentralMirror"
-                  url = uri("https://maven-central-eu.storage-download.googleapis.com/maven2/")
-              }
-              project.repositories.maven {
+              settings.dependencyResolutionManagement.repositories.maven {
                   name = "GoogleMavenCentralMirror"
                   url = uri("https://maven-central-eu.storage-download.googleapis.com/maven2/")
               }
