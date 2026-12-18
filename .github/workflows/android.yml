@@ -36,8 +36,25 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Build debug APK
-        run: gradle --no-daemon assembleDebug
+      - name: Build debug APK (retry transient repository errors)
+        shell: bash
+        run: |
+          set +e
+          for attempt in 1 2 3 4; do
+            echo "Tentativa de compilação $attempt de 4"
+            gradle --no-daemon --refresh-dependencies assembleDebug
+            result=$?
+            if [ "$result" -eq 0 ]; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 4 ]; then
+              wait_seconds=$((attempt * 30))
+              echo "Compilação falhou (código $result). Aguardando ${wait_seconds}s antes de tentar novamente..."
+              sleep "$wait_seconds"
+            fi
+          done
+          echo "A compilação falhou após 4 tentativas."
+          exit 1
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
